@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EBS 설명회 사전 궁금증 댓글 분석 대시보드</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Pretendard Font -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            ebs: {
+              navy: '#0F254B',
+              blue: '#1D4ED8',
+              sky: '#0284C7',
+              teal: '#0D9488',
+              light: '#F1F5F9'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Pretendard', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+    /* 커스텀 스크롤바 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    .highlight-mark {
+      background-color: #FEF08A;
+      color: #854D0E;
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- 상단 네비게이션 / 헤더 -->
+  <header class="bg-gradient-to-r from-[#0F254B] via-[#16366B] to-[#0D4F8B] text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-400/20 text-teal-200 border border-teal-400/30">
+              EBS 중학프리미엄 설명회 데이터 리포트
+            </span>
+            <span class="text-xs text-blue-200">국어 강용철 · 영어 정승익 · 수학 정유빈 · 진로진학 김진석 선생님</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">
+            EBS 설명회 사전 질문 &amp; 키워드 분석 대시보드
+          </h1>
+        </div>
+
+        <!-- 요약 배지 그룹 -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1.5 bg-white/10 backdrop-blur-sm border border-white/15 px-3 py-1.5 rounded-xl text-xs sm:text-sm">
+            <span class="text-blue-200">총 분석 댓글</span>
+            <span class="font-bold text-white">70건</span>
+          </div>
+          <div class="flex items-center gap-1.5 bg-white/10 backdrop-blur-sm border border-white/15 px-3 py-1.5 rounded-xl text-xs sm:text-sm">
+            <span class="text-blue-200">핵심 대상</span>
+            <span class="font-bold text-teal-300">예비중·중등 중심</span>
+          </div>
+          <div class="flex items-center gap-1.5 bg-white/10 backdrop-blur-sm border border-white/15 px-3 py-1.5 rounded-xl text-xs sm:text-sm">
+            <span class="text-blue-200">최다 키워드</span>
+            <span class="font-bold text-amber-300">#EBS인강 · #선행학습</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨텐츠 컨테이너 -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+    <!-- 1. KPI 요약 카드 4개 -->
+    <section aria-label="핵심 지표 요약" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+      <!-- KPI 1 -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">총 분석 댓글</span>
+          <span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+          </span>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span class="text-3xl font-extrabold text-slate-900">70</span>
+          <span class="text-sm font-medium text-slate-500">건 (전수 분류)</span>
+        </div>
+        <p class="mt-2 text-xs text-slate-500">학부모 및 예비중·중고생 사전 질문</p>
+      </div>
+
+      <!-- KPI 2 -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">최다 고민 주제</span>
+          <span class="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          </span>
+        </div>
+        <div class="text-xl font-extrabold text-slate-900 leading-snug">EBS 활용·자기주도</div>
+        <div class="mt-2 flex items-center gap-2">
+          <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-teal-50 text-teal-700">19건 / 27.1%</span>
+          <span class="text-xs text-slate-500">학원 없는 학습 로드맵</span>
+        </div>
+      </div>
+
+      <!-- KPI 3 -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">핵심 타겟 학년</span>
+          <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+          </span>
+        </div>
+        <div class="text-xl font-extrabold text-slate-900 leading-snug">예비중 &amp; 중등 재학생</div>
+        <div class="mt-2 flex items-center gap-2">
+          <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-indigo-50 text-indigo-700">명시 댓글 중 87.8%</span>
+          <span class="text-xs text-slate-500">36건 / 41건</span>
+        </div>
+      </div>
+
+      <!-- KPI 4 -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">주요 과목 키워드</span>
+          <span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+          </span>
+        </div>
+        <div class="text-lg font-extrabold text-slate-900 leading-snug">
+          수학<span class="text-blue-600">(14)</span> &gt; 영어<span class="text-teal-600">(8)</span>
+        </div>
+        <p class="mt-2 text-xs text-slate-600 font-medium">
+          국어(6회) &gt; 과학(3회) 순 언급 집중
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. 데이터 시각화 차트 영역 -->
+    <section aria-label="데이터 시각화 차트" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- 좌측: 주제별 질문 분포 차트 (7칸) -->
+      <div class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">주제별 질문 분포 (6대 카테고리)</h2>
+              <p class="text-xs text-slate-500 mt-0.5">차트 막대 또는 도넛 섹션을 클릭하면 하단 댓글이 즉시 필터링됩니다.</p>
+            </div>
+            <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start">
+              <button id="btnChartBar" type="button" class="px-3 py-1 text-xs font-semibold rounded-lg bg-white text-blue-700 shadow-sm transition">
+                가로 막대
+              </button>
+              <button id="btnChartDoughnut" type="button" class="px-3 py-1 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">
+                도넛 차트
+              </button>
+            </div>
+          </div>
+          <div class="relative w-full h-72 sm:h-80">
+            <canvas id="categoryChart"></canvas>
+          </div>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <span>* 상위 2개 주제(EBS 자기주도 + 선행·방학)가 전체의 47.1% 차지</span>
+          <button onclick="resetAllFilters()" class="text-blue-600 hover:text-blue-800 font-semibold">필터 초기화 ↺</button>
+        </div>
+      </div>
+
+      <!-- 우측: 대상 학년별 분포 & 주요 키워드 빈도 (5칸) -->
+      <div class="lg:col-span-5 flex flex-col gap-6">
+        <!-- 대상 학년별 분포 -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">대상 학년별 분포</h2>
+              <p class="text-xs text-slate-500">학년 막대 클릭 시 해당 학년 댓글 필터링</p>
+            </div>
+            <span class="text-xs font-semibold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg">총 70건</span>
+          </div>
+          <div class="relative w-full h-44">
+            <canvas id="gradeChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 주요 키워드 빈도 바 / 태그 클라우드 -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm flex-1">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">핵심 키워드 빈도 TOP 8</h2>
+              <p class="text-xs text-slate-500">태그 클릭 시 하단 검색창에 키워드 자동 입력</p>
+            </div>
+          </div>
+          <div id="keywordCloudContainer" class="space-y-2.5">
+            <!-- JS로 렌더링 -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 6대 핵심 카테고리별 인사이트 & Q&A 매칭 카드 섹션 -->
+    <section aria-label="카테고리별 핵심 인사이트 및 패널 매칭" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">6대 핵심 카테고리별 인사이트 &amp; 담당 패널 매칭</h2>
+          <p class="text-xs sm:text-sm text-slate-500">카드를 클릭하면 해당 카테고리의 실제 학부모·학생 원문 댓글만 모아볼 수 있습니다.</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5 text-xs">
+          <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-800 font-medium border border-blue-100">수학 정유빈</span>
+          <span class="px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 font-medium border border-teal-100">국어 강용철</span>
+          <span class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-800 font-medium border border-indigo-100">영어 정승익</span>
+          <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 font-medium border border-amber-100">진로진학 김진석 선생님</span>
+        </div>
+      </div>
+
+      <div id="insightCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        <!-- JS로 렌더링 -->
+      </div>
+    </section>
+
+    <!-- 4. 인터랙티브 원문 댓글 탐색기 -->
+    <section id="commentExplorerSection" aria-label="원문 댓글 탐색기" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+      <!-- 탐색기 헤더 및 필터 컨트롤 -->
+      <div class="p-5 sm:p-6 border-b border-slate-200 bg-slate-50/60 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900">사전 신청 원문 댓글 탐색기</h2>
+              <span id="filteredCountBadge" class="inline-flex items-center px-3 py-0.5 rounded-full text-xs font-bold bg-blue-600 text-white">
+                전체 70건 표시 중
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">카테고리, 대상 학년, 키워드를 조합해 실제 참석자의 생생한 질문을 확인하세요.</p>
+          </div>
+
+          <!-- 검색창 & 초기화 -->
+          <div class="flex items-center gap-2 w-full md:w-auto">
+            <div class="relative flex-1 md:w-72">
+              <input
+                id="searchInput"
+                type="text"
+                placeholder="키워드 검색 (예: 수학, 선행, 정승익, 순공시간)"
+                class="w-full pl-9 pr-8 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+              />
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+              </svg>
+              <button id="clearSearchBtn" type="button" class="hidden absolute right-2.5 top-2 text-slate-400 hover:text-slate-600 text-sm font-bold">✕</button>
+            </div>
+            <button
+              type="button"
+              onclick="resetAllFilters()"
+              class="px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-100 transition whitespace-nowrap"
+            >
+              초기화
+            </button>
+          </div>
+        </div>
+
+        <!-- 카테고리 필터 버튼 그룹 -->
+        <div class="space-y-2">
+          <div class="text-xs font-semibold text-slate-500">주제 카테고리 필터</div>
+          <div id="categoryFilterButtons" class="flex flex-wrap gap-1.5 sm:gap-2">
+            <!-- JS로 렌더링 -->
+          </div>
+        </div>
+
+        <!-- 학년별 필터 -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <span class="text-xs font-semibold text-slate-500 mr-1">대상 학년:</span>
+            <div id="gradeFilterButtons" class="flex flex-wrap gap-1.5">
+              <!-- JS로 렌더링 -->
+            </div>
+          </div>
+
+          <!-- 빠른 추천 검색어 -->
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <span class="text-slate-400">빠른 검색:</span>
+            <button type="button" onclick="quickSearch('수학')" class="px-2 py-0.5 rounded-md bg-slate-200/70 hover:bg-blue-100 hover:text-blue-800 text-slate-700 transition">#수학</button>
+            <button type="button" onclick="quickSearch('선행')" class="px-2 py-0.5 rounded-md bg-slate-200/70 hover:bg-blue-100 hover:text-blue-800 text-slate-700 transition">#선행</button>
+            <button type="button" onclick="quickSearch('학원')" class="px-2 py-0.5 rounded-md bg-slate-200/70 hover:bg-blue-100 hover:text-blue-800 text-slate-700 transition">#학원</button>
+            <button type="button" onclick="quickSearch('방학')" class="px-2 py-0.5 rounded-md bg-slate-200/70 hover:bg-blue-100 hover:text-blue-800 text-slate-700 transition">#방학</button>
+            <button type="button" onclick="quickSearch('순공시간')" class="px-2 py-0.5 rounded-md bg-slate-200/70 hover:bg-blue-100 hover:text-blue-800 text-slate-700 transition">#순공시간</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 댓글 테이블 / 리스트 뷰 -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-100/80 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase tracking-wider">
+              <th class="py-3.5 px-4 w-16 text-center">No.</th>
+              <th class="py-3.5 px-4 w-44">주제 카테고리</th>
+              <th class="py-3.5 px-4 w-32">대상 학년</th>
+              <th class="py-3.5 px-4">사전 신청 댓글 원문</th>
+            </tr>
+          </thead>
+          <tbody id="commentsTableBody" class="divide-y divide-slate-100 text-sm">
+            <!-- JS로 렌더링 -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 검색 결과 없음 안내 -->
+      <div id="emptyState" class="hidden py-14 px-4 text-center">
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-slate-100 text-slate-400 mb-3">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        </div>
+        <h3 class="text-base font-bold text-slate-800">조건에 일치하는 댓글이 없습니다</h3>
+        <p class="text-xs text-slate-500 mt-1">검색어를 변경하거나 필터를 초기화해 보세요.</p>
+        <button onclick="resetAllFilters()" class="mt-4 px-4 py-2 bg-blue-600 text-white text-xs font-semibold rounded-xl hover:bg-blue-700 transition">
+          전체 70건 다시 보기
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400 border-t border-slate-200/70 mt-8">
+    EBS 설명회 사전 궁금증 댓글(70건) 데이터 분석 대시보드 · 시각화 차트 및 카드 클릭을 통한 양방향 탐색 지원
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. 원본 데이터 (70개 댓글 전수 수록)
+    // =========================================================================
+    const COMMENTS_DATA = [
+      { id: 1, text: "예약없이 가도 되는건가요?", category: "기타 (운영·응원)", grade: "전체/미지정" },
+      { id: 2, text: "안녕하세요. 예비중학생입니다. 저희때부터 대입시험이 바뀐다고하던데 어떻게 준비해야할까요?", category: "고교진학·입시·진로", grade: "예비중" },
+      { id: 3, text: "예비고1입니다 과학학원을 안다니고 있는데 고등학교 가면 과학과목이 많아지는데 제가 지금처럼 인강으로 버틸수있을지 너무 걱정이예요. 겁이 많이나요.", category: "과목별 공부법", grade: "예비고" },
+      { id: 4, text: "열심히 하겠습니다.", category: "기타 (운영·응원)", grade: "전체/미지정" },
+      { id: 5, text: "예비중입니다. 지금까지 수동적으로 공부한 것 같은데, 중학생이 되면 제가 계획적으로 공부해 보고 싶습니다. ebs 강의를 활용하여 공부하고 싶은데 강의도 많고, 무엇을 들어야할지 모르겠습니다. 방법을 알려주세요~", category: "EBS 활용·자기주도", grade: "예비중" },
+      { id: 6, text: "막연하게 중학교가면 학습 수준,학습 양이 초등일때랑은 비교안되게 힘들것이다 라며 아이에게 겁만주고 있는 상황인데 이번 기회에 학습방법이나 방향을 제대로 알고 올바른 방향으로 나아가고 싶네요. 기대됩니다^^", category: "EBS 활용·자기주도", grade: "중등 재학생" },
+      { id: 7, text: "중학교 중하위권인데 어떤 거를 공략하는게 대학 가는데 도움이 될까요? 특성화고 간다는 거를 말려서 인문계 온 거여서요. 방법 좀 부탁드려요", category: "고교진학·입시·진로", grade: "중등 재학생" },
+      { id: 8, text: "고등학교, 대입 준비전략은 많은데 정작 중요한 것은 중학교부터 준비전략이지 않을 까 싶습니다. 기대하겠습니다!!", category: "고교진학·입시·진로", grade: "중등 재학생" },
+      { id: 9, text: "예비중 2입니다. 진로가 불확실해서 마냥 학교 국영수만 공부하고 있고, 성적은 상위권입니다. 그렇다고 선행을 하거나 깊게 공부를 하지는 못합니다. 문과 성향일 때 고등선택을 어떻게 전략적으로 해야하는지 궁금하고, ebs를 연계해서 자기주고 공부법도 알고 싶습니다.", category: "선행·방학 전략", grade: "예비중" },
+      { id: 10, text: "우아아아아아아아아앙아앙아아앙 정승익 쌤이다!!!!!!!!! 으어어어어어머머어ㅓㅇ머엄넝머엄청 팬이에요, 직접 보고 강의 듣고 싶어욧!!!!", category: "기타 (운영·응원)", grade: "전체/미지정" },
+      { id: 11, text: "고등학교 선행학습이 필요한가요?", category: "선행·방학 전략", grade: "전체/미지정" },
+      { id: 12, text: "안녕하세요. 예비중 학부모입니다. 아이가 학원을 그만두고 집에서 혼자 하고 있는데 아이에게 잘 맞는 강의를 선택할 수 있는 방법이 궁금합니다. 수행과 내신관리 둘 다 잡으려면 어떤 준비가 필요한지 자기주도학습을 어떻게 하는것인지 이번 강의를 통해 아이가 앞으로의 학습방향에 대해 진지하게 고민해보고 해답을 찾아가는 좋은 시간이 되길 바랍니다.", category: "EBS 활용·자기주도", grade: "예비중" },
+      { id: 13, text: "안녕하세요. 중 1학생입니다. 평소에 시간관리를 잘하는 방법과 고등학교까지 생각하여 과목별 공부할 때 도움이 될 만한 ebs강의 커리큘럼을 알고 싶어요. 초등학교 때부터 지금까지 ebs를 잘 듣고 있어서 인강에서반 뵙던 선생님들을 직접 만날 수 있어서 정말 기대됩니다:)", category: "시간관리·동기부여", grade: "중등 재학생" },
+      { id: 14, text: "중2학생입니다! 저희학교만 그런건지 모르겠는데 고등학교 갈때 내신 비중이 3학년때가 가장 크더라구요!! 지금 EBS 인강을 들으며 공부하고 있는데 3학년때는 더 열심히 인강을 들어야 할것 같더라구요,, 인강은 어떤 과목을 듣는게 가장 중요하고 효과적일까요?? 참고로 영,수는 학원에 다닙니다!!", category: "고교진학·입시·진로", grade: "중등 재학생" },
+      { id: 15, text: "학원에 의존하지 않고 EBS로 자기주도학습을 완성하는 방법이 궁금합니다.", category: "EBS 활용·자기주도", grade: "전체/미지정" },
+      { id: 16, text: "안녕하세요? 개인적으로 공부 방법에 대해 관심이 있고, 중 2다 보니 고등학교 진학에 대한 고민도 있습니다. 설명회 가서 선생님들 만나는 것이 기대가 됩니다.", category: "고교진학·입시·진로", grade: "중등 재학생" },
+      { id: 17, text: "안녕하세요.주변에서는 선행이 꼭 필요하다고 하는데 일단 저는 그렇지 않다고 믿고 있는데 선행이 반드시 해야 하는 건가요?", category: "선행·방학 전략", grade: "전체/미지정" },
+      { id: 18, text: "예비중학생입니다. 혼란스런 입시체계에서 공부를 어떻게 해야할지 걱정이 많이 됩니다. 과목마다의 공부방법과 전략을 알려 주시면 감사하겠습니다.", category: "고교진학·입시·진로", grade: "예비중" },
+      { id: 19, text: "안녕하세요. 저는 현재 중 1학생입니다. 사실 제가 연습생을 준비했었어서 남들보다 공부를 안했고 그래서 좀 많이 막막하네요. 특히 이번 중간고사에서 영어는 90점으로 나쁘지 않게 봤고 국어는 89점인데 수학은..61점을 밎았어요. 그래서 ebs강의를 듣게 되었고 이번기회에 수학을 풀때 모르면 답지를 보고 식을 외우고 하는게 맞는걸까요?", category: "과목별 공부법", grade: "중등 재학생" },
+      { id: 20, text: "1. 문이과 경계에서 고민하는 학생은 어떤 기준으로 결정을 해야하나요? 2. EBS 수업들 너무 좋다는 말을 많이 듣지만 많은 강의들을 어떤 기준으로 선택해야하는지 궁금합니다.", category: "고교진학·입시·진로", grade: "전체/미지정" },
+      { id: 21, text: "예비 중등입니다. EBS로 선행과 심화를 어떻게 끌어갈 수 있을까요? 교과 과정 예복습 정도로 활용하고 있어서 궁금합니다.", category: "선행·방학 전략", grade: "전체/미지정" },
+      { id: 22, text: "겨울방학에 EBS강의를 들으면서 중2 수학 예습을 하려고 계획중이에요. 처음 듣는 중2 수학은 어떤 교재의 강의를 들어야 좋을까요?", category: "선행·방학 전략", grade: "중등 재학생" },
+      { id: 23, text: "이제 곧 고등학교에 입학하는 예비고1 학생입니다. 이번 겨울방학에 중학교 복습 및 고등 선행을하려고 하는데 국,영,수 과목을 어떻게,무엇을 공부하는게 좋을까요~?", category: "선행·방학 전략", grade: "예비고" },
+      { id: 24, text: "전에 선행했었던 부분이 잘 이해가 안되면 복습이 먼저인가요 선행이 먼저인가요?", category: "선행·방학 전략", grade: "전체/미지정" },
+      { id: 25, text: "안녕하세요. 예비중 학부모 입니다. 추후 일반고를 진학할지 과학고를 진학할지 아직 고민 중에 있습니다. 과학 선행을 해두는 게 도움이 될까요? 한다면 어느 정도까지 해야 할까요?", category: "선행·방학 전략", grade: "예비중" },
+      { id: 26, text: "수학 : 1. 공식이 왜 나오는지에 대한 개념은 어느정도 알고있어야 할까요? 예를들어 약수의 개수 구하는 공식을 외우고 있는데, 이게 왜 이렇게 나오게 되었는지 까지 암기를 하고 있어야 하나요? 나중에는 그냥 공식만 쓸 것 같아서요 개념까지 외우고 있어야 한다. or 개념이 이렇게 나왔다고 설명하는걸 이해하는것 만으로 된다. 2. 수학 인강을 어떻게 활용하는것이 좋을까요? 수학은 직접 풀어보는것이 중요한것 같아서요 개념강의를 듣고 문제를 풀어보고 인강을 듣는다. or 인강을 다 듣고 문제를 풀어본다.", category: "과목별 공부법", grade: "전체/미지정" },
+      { id: 27, text: "안녕하세요^^ 이벤트 참여는 아니고 설명회 참석하고 싶은데 신청마감이라서 문의드립니다. 대기자라도 신청 어려울까요??", category: "기타 (운영·응원)", grade: "전체/미지정" },
+      { id: 28, text: "제 중학 생활이 너무너무 기대됩니다.", category: "기타 (운영·응원)", grade: "전체/미지정" },
+      { id: 29, text: "예비 중1 아들이 매일 책을 읽는데 국어는 왜 못할까요? 책을 너무 좋아하고 같은책<불량한 자전거 여행>10번도 더 읽은것 같은데.. 어휘랑 독해 뿐 아니라 맞춤법도 엉망입니다. 어디서부터 어떻게 고쳐야 할지 모르겠습니다. 국어가 안되니 영어 리딩도 잘 못하고 수학은 긴 글로된 문제를 잘 해결하지 못합니다 ㅠㅜ 어떻게 해야 할까요?", category: "과목별 공부법", grade: "예비중" },
+      { id: 30, text: "예비중학생인데 수학 기초가 없어서 그러는데 다시 초등학교 수학을 공부해야 할까요 ? 중학교 공부 하면서 해도 될까요 ? 그리고 한국사 등은 어떻게 공부를 하면 좋을까요? 1타 강사님들에게 문의 드립니다.", category: "과목별 공부법", grade: "예비중" },
+      { id: 31, text: "예비 초6으로 초1부터 EBS 강의를 통해 꾸준히 영어를 공부하고 있습니다. 학원에 다니지 않고 혼자 인강으로 학습하다 보니 현재 학습 수준이 적절한지, 실력이 얼마나 향상되었는지 객관적으로 확인하기 어렵습니다. 지금까지의 학습 성과와 영어 실력을 점검하고, 올바른 방향으로 학습하고 있는지 확인할 수 있는 방법이 있을까요?", category: "과목별 공부법", grade: "예비초(초5~6)" },
+      { id: 32, text: "지금도 많이 틀리는데 몇개월후 반배치고사, 중간고사가 들이닥칠건데 시험때 주구장창 많이 틀릴거 같아요ㅠㅠㅠㅠ", category: "과목별 공부법", grade: "전체/미지정" },
+      { id: 33, text: "중1 자녀가 ebs를 활용해서 공부를 하고싶은데 선택지도 많고 어떻게 해야할지 고민하더라구요. 이번 강의 같이 듣고 앞으로의 학습 방향에 대한 해답을 찾았음ㆍ좋겠습니다", category: "EBS 활용·자기주도", grade: "중등 재학생" },
+      { id: 34, text: "안녕하세요 설명회참석하고 싶은데…신청마감이라 혹시 대기자 신청가능한지요?", category: "기타 (운영·응원)", grade: "전체/미지정" },
+      { id: 35, text: "우선 설명회가 있어서 기대됩니다. 해외에서 오래 살다가 한국에 온지 얼마 안되어 궁금한게 많았는데, 이렇게 ebs에서 개최하는 설명회가 있는걸 알고 너무 좋았어요~ 꼭 가보고 설명듣고 싶어요🌷", category: "EBS 활용·자기주도", grade: "전체/미지정" },
+      { id: 36, text: "겨울방학 두 달 동안 국어랑 수학 영어 예습을 같이 하려면 과목별로 시간을 어떻게 나눠야 할까요? 욕심은 나는데 다 놓칠까 봐 고민입니다 ㅎㅎ", category: "선행·방학 전략", grade: "전체/미지정" },
+      { id: 37, text: "꼭 참석하고 싶어서 보름전부터 알람맞춰놓고 신청 안될까봐 엄청 맘 졸였는데 신청되어 너무 기쁩니다. 방학동안에도 게임에만 정신팔려있는 저희아이에게 깨달음과 동기부여가 될 좋은 기회인것 같아 신청했습니다.", category: "시간관리·동기부여", grade: "전체/미지정" },
+      { id: 38, text: "예비 중학생 입니다.중학교 입학 전 국어가 걱정입니다! 겨울 방학에 문법강의를 들으면 좋을까요? 강용철쌤 팬이에요!", category: "과목별 공부법", grade: "예비중" },
+      { id: 39, text: "예비중입니다~ 방학동안 어떤걸 미리 하면 중학교가서 도움이 될지 궁금합니다", category: "EBS 활용·자기주도", grade: "예비중" },
+      { id: 40, text: "중1은 겨우 어찌저찌 끝내려는데... 중2부터는 찐이니까 더 잘 공부하는 방법을 알고 싶어요", category: "EBS 활용·자기주도", grade: "중등 재학생" },
+      { id: 41, text: "예비중이 되면서 학원 시수가 늘어나 순공시간이 적어지네요. 순공시간은 몇시간 정도가 적당한가요? 그 시간이 확보가 안되면 어떻하나요?", category: "시간관리·동기부여", grade: "예비중" },
+      { id: 42, text: "설명회로 정말 유익했어용", category: "기타 (운영·응원)", grade: "전체/미지정" },
+      { id: 43, text: "우와 | 제가 듣는 강의 선생님들 다 나오시네요", category: "기타 (운영·응원)", grade: "전체/미지정" },
+      { id: 44, text: "예비중학생 자녀를 둔 학부모입니다. 아이가 스스로 왜 공부해야하는 지를(동기) 찾기어려워하는 것 같아 학습동기를 부여해주고싶은데 부모로서 해줄수있는 방법과 방향을 어떻게 찾고 제시해주는게 좋을까요?", category: "시간관리·동기부여", grade: "예비중" },
+      { id: 45, text: "먼나라 얘기인줄 알았는데 어느새 중학교 입학을 하네요. 주위에서 선행 나가는 아이들보며 무섭고 막막하고 한숨만 나오는데 EBS가 있어 그나마 숨통이 트여요. 설명회 듣고 중학교. 대체 어떤 곳인지 알고 길을 찾고 싶습니다!", category: "선행·방학 전략", grade: "예비중" },
+      { id: 46, text: "학부모입니다. 애가 수학학원을 그만둔 이후로 성적이 많이 떨어졌습니다. 제가 좀 가르쳐 보려고 EBS중학 열심히 보고 있는 중입니다. 뉴런 수학 개념 +실전편, 수학마스터 베타 정도 완강 하니까 중간/기말고사 난이도에서는 거의 만점 나올거 같은데 애가 말을 안들어요. 하루 30~40분만 EBS에 투자하면 된다고 강력하게 말씀좀 해주세요!", category: "과목별 공부법", grade: "전체/미지정" },
+      { id: 47, text: "안녕하세요? 예비초 5학년을 앞둔 아들엄마입니다, 5학년 수학부터는 중학교와 연결된다고 들었습니다. 중요한 시기를 EBS 와 함께 헤쳐나가고 싶습니다. 저희 아들은 정유빈 선생님 찐팬이랍니다. 수학에 자신감을 가지고 열심히 공부할 수 있는 꿀팁 듣고 싶습니다.", category: "EBS 활용·자기주도", grade: "예비초(초5~6)" },
+      { id: 48, text: "이제 정말 중학생이라는 생각이 드니 갑자기 지금하는 공부가 맞는건지, 아이가 책상에 앉아는 있는데 효율적으로 공부하고 있는지, 중학교 공부법도 궁금하고 학습방향을 알고 시작하면 더 좋을것 같아서 신청해봅니다.", category: "EBS 활용·자기주도", grade: "중등 재학생" },
+      { id: 49, text: "예비 중1 입니다 중학교에 가기 전 수학이 제일 걱정이에요 주변 아이들의 영향으로 선행이 제일 걱정이 되요 선행 진도를 어떻게 나가야 할지 궁금합니다", category: "선행·방학 전략", grade: "예비중" },
+      { id: 50, text: "아이가 고교학점제나 진로에 대한 고민이나 막막함이 생길때 ebs중학프리미엄 속 강의들을 탐색하곤 하더라구요. 혼란스러운 입시체계, 교육과정 속에서 묵묵히 체계를 잡아주시고 안정되게 수준높은 강의와 정보를 제공해주셔서 늘 감사하고 있습니다. AI사용으로 인해 입시체계가 흔들리는 가운데 학창시절 어떤 공부력을 키우는 것이 삶에 필요할까요?", category: "고교진학·입시·진로", grade: "전체/미지정" },
+      { id: 51, text: "과목별로 겨울방학 효율적으로 활용할 수 있는 방법 알려주세요.", category: "선행·방학 전략", grade: "전체/미지정" },
+      { id: 52, text: "중1학생입니다. 요즘시대에 공부를 어떻게 어떤방법으로 하도록 안내해야 하는지 엄마인 제가 갈피를 못잡겠습니다. 알려주시면 감사하겠습니다", category: "EBS 활용·자기주도", grade: "중등 재학생" },
+      { id: 53, text: "현재 중2 학생입니다. 아직까지 학습관련 학원을 다녀본 적이 없어서 학년 올라갈 때마다 고민입니다. 나름 지금 성적 관리에는 신경을 쓰고 있는데, 문제는 고등학교 입학 후에 과연 학원에서 두 번, 세 번 예습을 한 친구들과 나란히 갈 수 있을지 걱정입니다", category: "선행·방학 전략", grade: "중등 재학생" },
+      { id: 54, text: "겨울방학 동안 내신 대비와 선행 학습 중 어디에 더 집중할지 고민이에요. 방학 동안 효율적인 학습 전략을 세우고 싶은데, 과목별 우선순위를 어떻게 두면 좋을지 궁금합니다!", category: "선행·방학 전략", grade: "전체/미지정" },
+      { id: 55, text: "예비중학교 자녀가 있습니다..초등 1학년때부터 엄마의 권유로 학원을 다녔습니다..중학교 부터는 학원이 아닌 인간으로 혼자서 공부하려고 합니다.어떻게 해야 할까요? 방법을 알려주세요", category: "EBS 활용·자기주도", grade: "예비중" },
+      { id: 56, text: "안녕하세요 중학교1학년 아들을 둔 아빠입니다. 아이가 중학교를 가면서 중학교 학원에서 수업하는 방식이 조금 맞지 않는지 학원을 몇군데 옮겨도 잘 적응을 못하더라고요 그래서 최근에 EBS강의로 자기주도학습을 시도하려고 합니다. 처음에는 어렵겠지만 아이가 적응을 잘할 수 있는 방법과 EBS강의로만 해도 교육에 부족함이 없을지 궁금합니다", category: "EBS 활용·자기주도", grade: "중등 재학생" },
+      { id: 57, text: "예비중1 인데 수학 기초가 탄탄하지 않아서 초등교재부터 다시 학습하면서 중학교를 맞이해야 할지 궁금합니다.", category: "과목별 공부법", grade: "예비중" },
+      { id: 58, text: "예비중입니다.하교후 일주일 ebs과목별 공부법과 시간관리가 고민입니다", category: "시간관리·동기부여", grade: "예비중" },
+      { id: 59, text: "아이가 하고싶은 진로에 대해서 구체적으로 방향을 잡으면 좋을 것 같다는 생각이 들었습니다. 방향을 잡으면 그 부분에 집중할 수 있을 것 같아서요! 아이에게 이번 기회가 동기부여가 된다면 너무 좋을것 같아요", category: "고교진학·입시·진로", grade: "전체/미지정" },
+      { id: 60, text: "ebs로도 자기주도가 가능한 방법을 알려주새요. 인강이나 정보가 너무 방대해서 뭘어떻게.시작해야하는지가 막막합니다", category: "EBS 활용·자기주도", grade: "전체/미지정" },
+      { id: 61, text: "예비중학생 입니다. 학원을 다니지 않고 공부하는데 영어가 제일 걱정입니다. 수업 시간에만 충실히 듣고 집에서 간단한 초등 필수 단어 정도만 하루에 5개정도 외우고 있어요. 이제 시작해도 늦지 않을까요???", category: "과목별 공부법", grade: "예비중" },
+      { id: 62, text: "신청성공!!! 이번 방학 공부습관을 ebs로 다잡아보고 싶어 기다렸어요. 아이도 일타강사분들의 강의를 통해 자극 받기를 기대하며 함께 가려고해요. EBS중학프리미엄 최고!", category: "기타 (운영·응원)", grade: "전체/미지정" },
+      { id: 63, text: "자기주도학습습관이 꼭 필요한 중1딸을 위해 같이 ebs에 방문해서 평소에 존경하고 좋아하는 선생님들의 설명회를 듣고 동기부여를 받을려고 신청해요 비젼에 따름 실행이 절실하여 신청해요~", category: "EBS 활용·자기주도", grade: "중등 재학생" },
+      { id: 64, text: "현재 고3, 중1,초5 를 키우는 학부모입니다. 중1 둘째가 고교선택에 고민을 하고 있는데 어떤 학습이나 강의가 도움될까요?", category: "고교진학·입시·진로", grade: "예비초(초5~6)" },
+      { id: 65, text: "정승제 선생님! 언제나 열정적이고 유쾌한 강의로 학생들에게 수학의 즐거움을 전해 주셔서 감사합니다. 어려운 개념도 이해하기 쉽게 설명해 주시는 노력과 학생들을 향한 진심을 늘 응원합니다. 앞으로도 건강하시고, 지금처럼 멋진 모습 오래 보여 주세요! 정승제 선생님 파이팅!!!", category: "기타 (운영·응원)", grade: "전체/미지정" },
+      { id: 66, text: "공부에 관한 방송을 보면서 그러더군요. 기회되면 저 방송에서 배워보고싶다구요. 무언가 하고싶은데 길이 잘 안보이는게 눈에 보여 신청해봅니다.. 왜 그런시기있잖아요. 어느 한부분만 건드려지면 자기가 바라는 만큼 길이 보인는데..그게 안되는 상황....그래서 이번에 같이 들어보려고 신청했어요. 딸아이게에 큰길이 보일수 있는 실전 방법을 알려주세요!!", category: "EBS 활용·자기주도", grade: "전체/미지정" },
+      { id: 67, text: "각 과목별로 EBS로 내신 준비와 예습 복습 방법을 구체적으로 알려주시면 좋겠습니다. 너무 너무 기대됩니다 ^^", category: "EBS 활용·자기주도", grade: "전체/미지정" },
+      { id: 68, text: "중1입니다. 시험을 치뤄보니 시간관리가 핵심이더라고요. 시험 준비할때의 시간관리법과 시험치는 시간분배 전략을 배우고싶어요.", category: "시간관리·동기부여", grade: "중등 재학생" },
+      { id: 69, text: "예비중인데 학원을 싫다고하고 해서 중학교에 가면 앞으로 어떻게 공부를 하게 할지 막막한데 어떻게 ebs인강을 활용하면 좋을지 궁금해요.", category: "EBS 활용·자기주도", grade: "예비중" },
+      { id: 70, text: "인강을볼때 집중력을 높이는 방법이 궁금해요!", category: "EBS 활용·자기주도", grade: "전체/미지정" }
+    ];
+
+    // =========================================================================
+    // 2. 카테고리 메타데이터 & 인사이트 구성
+    // =========================================================================
+    const CATEGORY_META = [
+      {
+        name: "EBS 활용·자기주도",
+        count: 19,
+        percent: "27.1%",
+        color: "#1D4ED8", // Blue
+        badgeBg: "bg-blue-50",
+        badgeText: "text-blue-700",
+        badgeBorder: "border-blue-200",
+        panels: [
+          { name: "영어 정승익", style: "bg-indigo-50 text-indigo-700 border-indigo-200" },
+          { name: "전 강사진 공통", style: "bg-slate-100 text-slate-700 border-slate-200" }
+        ],
+        bullets: [
+          "방대한 EBS 강좌 중 내 수준과 학년에 맞는 강의·교재 선택 기준",
+          "학원 수강 없이 인강만으로 수행평가·내신 대비 및 실력 점검하는 법",
+          "인강 집중력 높이는 수강 루틴 및 수동적 태도 탈피 계획 수립법"
+        ]
+      },
+      {
+        name: "선행·방학 전략",
+        count: 14,
+        percent: "20.0%",
+        color: "#0D9488", // Teal
+        badgeBg: "bg-teal-50",
+        badgeText: "text-teal-700",
+        badgeBorder: "border-teal-200",
+        panels: [
+          { name: "수학 정유빈", style: "bg-blue-50 text-blue-700 border-blue-200" },
+          { name: "진로진학 김진석 선생님", style: "bg-amber-50 text-amber-800 border-amber-200" }
+        ],
+        bullets: [
+          "주변 선행 진도에 대한 불안감 속 고등·중등 선행학습 필수 여부",
+          "기초 부족 시 직전 학기 복습 vs 다음 학기 예습 우선순위 설정",
+          "겨울방학 두 달간 국·영·수 과목별 시간 배분 및 과학고/일반고 선행 범위"
+        ]
+      },
+      {
+        name: "과목별 공부법",
+        count: 10,
+        percent: "14.3%",
+        color: "#0284C7", // Sky
+        badgeBg: "bg-sky-50",
+        badgeText: "text-sky-700",
+        badgeBorder: "border-sky-200",
+        panels: [
+          { name: "수학 정유빈", style: "bg-blue-50 text-blue-700 border-blue-200" },
+          { name: "국어 강용철", style: "bg-teal-50 text-teal-700 border-teal-200" },
+          { name: "영어 정승익", style: "bg-indigo-50 text-indigo-700 border-indigo-200" }
+        ],
+        bullets: [
+          "수학: 공식 원리 암기 vs 이해 기준, 인강·문제풀이 순서, 답지 활용법",
+          "국어: 이야기책 다독에도 어휘·독해·맞춤법이 약할 때 겨울방학 문법 수강",
+          "영어·과학: 초등 단어 기반 중등 영어 대비 및 예비고1 과학 인강 생존법"
+        ]
+      },
+      {
+        name: "고교진학·입시·진로",
+        count: 9,
+        percent: "12.9%",
+        color: "#4F46E5", // Indigo
+        badgeBg: "bg-indigo-50",
+        badgeText: "text-indigo-700",
+        badgeBorder: "border-indigo-200",
+        panels: [
+          { name: "진로진학 김진석 선생님", style: "bg-amber-50 text-amber-800 border-amber-200" }
+        ],
+        bullets: [
+          "개편되는 대입 시험 및 고교학점제 시대에 필요한 중등기 공부력",
+          "문·이과 성향 및 성적대(상위권 vs 중하위권)별 전략적 고교 선택",
+          "내신 비중이 큰 중3 시기의 효과적인 인강 활용 과목 우선순위"
+        ]
+      },
+      {
+        name: "시간관리·동기부여",
+        count: 6,
+        percent: "8.6%",
+        color: "#D97706", // Amber
+        badgeBg: "bg-amber-50",
+        badgeText: "text-amber-700",
+        badgeBorder: "border-amber-200",
+        panels: [
+          { name: "진로진학 김진석 선생님", style: "bg-amber-50 text-amber-800 border-amber-200" }
+        ],
+        bullets: [
+          "학원 시수 증가로 부족해진 적정 순공시간 확보 기준 및 주간 시간표",
+          "내신 시험 대비 기간 운영 및 실전 시험 시간 분배 전략",
+          "공부 이유를 못 찾거나 게임에 몰두하는 자녀를 위한 부모의 동기부여법"
+        ]
+      },
+      {
+        name: "기타 (운영·응원)",
+        count: 12,
+        percent: "17.1%",
+        color: "#64748B", // Slate
+        badgeBg: "bg-slate-100",
+        badgeText: "text-slate-700",
+        badgeBorder: "border-slate-200",
+        panels: [
+          { name: "설명회 운영팀", style: "bg-slate-100 text-slate-700 border-slate-200" }
+        ],
+        bullets: [
+          "예약 없이 현장 참석 가능 여부 및 신청 마감 후 대기자 등록 문의",
+          "정승익·강용철·정유빈·정승제 등 EBS 대표 강사진에 대한 기대와 응원"
+        ]
+      }
+    ];
+
+    const GRADE_META = [
+      { label: "전체/미지정", count: 29, color: "#94A3B8" },
+      { label: "예비중", count: 20, color: "#1D4ED8" },
+      { label: "중등 재학생", count: 16, color: "#0D9488" },
+      { label: "예비초(초5~6)", count: 3, color: "#0284C7" },
+      { label: "예비고", count: 2, color: "#4F46E5" }
+    ];
+
+    const KEYWORD_FREQ = [
+      { tag: "#EBS인강", search: "ebs", count: 26 },
+      { tag: "#선행학습", search: "선행", count: 15 },
+      { tag: "#자기주도학습", search: "자기주도", count: 14 },
+      { tag: "#수학", search: "수학", count: 14 },
+      { tag: "#겨울방학", search: "방학", count: 11 },
+      { tag: "#학원병행/탈출", search: "학원", count: 11 },
+      { tag: "#내신·입시", search: "내신", count: 10 },
+      { tag: "#시간관리", search: "시간", count: 7 }
+    ];
+
+    // =========================================================================
+    // 3. 애플리케이션 상태 관리
+    // =========================================================================
+    let state = {
+      selectedCategory: "전체",
+      selectedGrade: "전체",
+      searchQuery: "",
+      chartType: "bar" // 'bar' | 'doughnut'
+    };
+
+    let categoryChartInstance = null;
+    let gradeChartInstance = null;
+
+    // =========================================================================
+    // 4. 초기화 및 렌더링
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      renderKeywordCloud();
+      renderInsightCards();
+      renderFilterButtons();
+      initCharts();
+      renderCommentsTable();
+      bindEvents();
+    });
+
+    function bindEvents() {
+      const searchInput = document.getElementById("searchInput");
+      const clearSearchBtn = document.getElementById("clearSearchBtn");
+
+      searchInput.addEventListener("input", (e) => {
+        state.searchQuery = e.target.value.trim();
+        clearSearchBtn.classList.toggle("hidden", state.searchQuery.length === 0);
+        renderCommentsTable();
+      });
+
+      clearSearchBtn.addEventListener("click", () => {
+        searchInput.value = "";
+        state.searchQuery = "";
+        clearSearchBtn.classList.add("hidden");
+        renderCommentsTable();
+      });
+
+      // 차트 타입 전환 버튼
+      document.getElementById("btnChartBar").addEventListener("click", () => {
+        if (state.chartType === "bar") return;
+        state.chartType = "bar";
+        updateChartToggleUI();
+        renderCategoryChart();
+      });
+
+      document.getElementById("btnChartDoughnut").addEventListener("click", () => {
+        if (state.chartType === "doughnut") return;
+        state.chartType = "doughnut";
+        updateChartToggleUI();
+        renderCategoryChart();
+      });
+    }
+
+    function updateChartToggleUI() {
+      const btnBar = document.getElementById("btnChartBar");
+      const btnDoughnut = document.getElementById("btnChartDoughnut");
+      if (state.chartType === "bar") {
+        btnBar.className = "px-3 py-1 text-xs font-semibold rounded-lg bg-white text-blue-700 shadow-sm transition";
+        btnDoughnut.className = "px-3 py-1 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition";
+      } else {
+        btnDoughnut.className = "px-3 py-1 text-xs font-semibold rounded-lg bg-white text-blue-700 shadow-sm transition";
+        btnBar.className = "px-3 py-1 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition";
+      }
+    }
+
+    // =========================================================================
+    // 5. Chart.js 시각화 렌더링
+    // =========================================================================
+    function initCharts() {
+      renderCategoryChart();
+      renderGradeChart();
+    }
+
+    function renderCategoryChart() {
+      const ctx = document.getElementById("categoryChart").getContext("2d");
+      if (categoryChartInstance) {
+        categoryChartInstance.destroy();
+      }
+
+      // 차트 표시 순서 (요구사항 기준 정렬)
+      const chartOrder = [
+        "EBS 활용·자기주도",
+        "선행·방학 전략",
+        "기타 (운영·응원)",
+        "과목별 공부법",
+        "고교진학·입시·진로",
+        "시간관리·동기부여"
+      ];
+
+      const orderedItems = chartOrder.map(name => CATEGORY_META.find(c => c.name === name));
+      const labels = orderedItems.map(item => item.name);
+      const dataValues = orderedItems.map(item => item.count);
+      const bgColors = orderedItems.map(item => item.color);
+
+      const isBar = state.chartType === "bar";
+
+      categoryChartInstance = new Chart(ctx, {
+        type: isBar ? "bar" : "doughnut",
+        data: {
+          labels: labels,
+          datasets: [{
+            label: "댓글 수 (건)",
+            data: dataValues,
+            backgroundColor: bgColors,
+            borderRadius: isBar ? 8 : 4,
+            borderWidth: isBar ? 0 : 2,
+            borderColor: "#FFFFFF",
+            barThickness: isBar ? 24 : undefined
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          indexAxis: isBar ? "y" : "x",
+          cutout: isBar ? undefined : "58%",
+          onClick: (event, elements) => {
+            if (elements.length > 0) {
+              const idx = elements[0].index;
+              const clickedCat = labels[idx];
+              filterByCategory(clickedCat, true);
+            }
+          },
+          onHover: (event, chartElement) => {
+            event.native.target.style.cursor = chartElement[0] ? "pointer" : "default";
+          },
+          plugins: {
+            legend: {
+              display: !isBar,
+              position: "right",
+              labels: {
+                font: { family: "Pretendard", size: 12 },
+                padding: 14,
+                usePointStyle: true
+              }
+            },
+            tooltip: {
+              backgroundColor: "#0F172A",
+              padding: 10,
+              titleFont: { family: "Pretendard", size: 13 },
+              bodyFont: { family: "Pretendard", size: 12 },
+              callbacks: {
+                label: (ctx) => {
+                  const val = ctx.raw;
+                  const pct = ((val / 70) * 100).toFixed(1);
+                  return ` ${val}건 (${pct}%) - 클릭하여 원문 보기`;
+                }
+              }
+            }
+          },
+          scales: isBar ? {
+            x: {
+              beginAtZero: true,
+              max: 22,
+              grid: { color: "#F1F5F9" },
+              ticks: { font: { family: "Pretendard", size: 11 }, stepSize: 5 }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { font: { family: "Pretendard", size: 12, weight: "600" }, color: "#1E293B" }
+            }
+          } : {}
+        }
+      });
+    }
+
+    function renderGradeChart() {
+      const ctx = document.getElementById("gradeChart").getContext("2d");
+      if (gradeChartInstance) {
+        gradeChartInstance.destroy();
+      }
+
+      const labels = GRADE_META.map(g => g.label);
+      const counts = GRADE_META.map(g => g.count);
+      const colors = GRADE_META.map(g => g.color);
+
+      gradeChartInstance = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: labels,
+          datasets: [{
+            label: "댓글 수",
+            data: counts,
+            backgroundColor: colors,
+            borderRadius: 6,
+            barThickness: 26
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (event, elements) => {
+            if (elements.length > 0) {
+              const idx = elements[0].index;
+              filterByGrade(labels[idx], true);
+            }
+          },
+          onHover: (event, chartElement) => {
+            event.native.target.style.cursor = chartElement[0] ? "pointer" : "default";
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: "#0F172A",
+              callbacks: {
+                label: (ctx) => ` ${ctx.raw}건 (${((ctx.raw / 70) * 100).toFixed(1)}%)`
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 35,
+              grid: { color: "#F1F5F9" },
+              ticks: { font: { family: "Pretendard", size: 10 }, stepSize: 10 }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { family: "Pretendard", size: 11, weight: "600" }, color: "#334155" }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 6. 키워드 빈도 바 & 인사이트 카드 렌더링
+    // =========================================================================
+    function renderKeywordCloud() {
+      const container = document.getElementById("keywordCloudContainer");
+      const maxCount = 26;
+
+      container.innerHTML = KEYWORD_FREQ.map(item => {
+        const widthPct = Math.round((item.count / maxCount) * 100);
+        return `
+          <button
+            type="button"
+            onclick="quickSearch('${item.search}')"
+            class="w-full group flex items-center gap-3 text-left hover:bg-slate-50 p-1 rounded-lg transition"
+          >
+            <span class="w-28 text-xs font-bold text-slate-700 group-hover:text-blue-700 truncate">${item.tag}</span>
+            <div class="flex-1 h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-blue-600 to-teal-500 rounded-full group-hover:opacity-85 transition-all" style="width: ${widthPct}%"></div>
+            </div>
+            <span class="w-9 text-right text-xs font-bold text-slate-600">${item.count}회</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderInsightCards() {
+      const grid = document.getElementById("insightCardsGrid");
+      grid.innerHTML = CATEGORY_META.map(cat => {
+        const isSelected = state.selectedCategory === cat.name;
+        const activeRing = isSelected ? "ring-2 ring-blue-600 border-blue-600 bg-blue-50/20" : "border-slate-200/80 bg-white hover:border-blue-300";
+
+        const panelsHtml = cat.panels.map(p =>
+          `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold border ${p.style}">${p.name}</span>`
+        ).join("");
+
+        const bulletsHtml = cat.bullets.map(b =>
+          `<li class="flex items-start gap-2 text-xs text-slate-600 leading-relaxed">
+            <span class="text-blue-600 font-bold mt-0.5">•</span>
+            <span>${b}</span>
+          </li>`
+        ).join("");
+
+        return `
+          <div
+            onclick="filterByCategory('${cat.name}', true)"
+            class="cursor-pointer rounded-2xl p-5 border shadow-sm hover:shadow-md transition-all flex flex-col justify-between ${activeRing}"
+          >
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold border ${cat.badgeBg} ${cat.badgeText} ${cat.badgeBorder}">
+                  ${cat.name}
+                </span>
+                <span class="text-sm font-extrabold text-slate-800">${cat.count}건 <span class="text-xs font-normal text-slate-400">(${cat.percent})</span></span>
+              </div>
+              <ul class="space-y-1.5 mb-4">
+                ${bulletsHtml}
+              </ul>
+            </div>
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex flex-wrap gap-1">
+                ${panelsHtml}
+              </div>
+              <span class="text-[11px] font-semibold text-blue-600 group-hover:underline">원문 보기 →</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 7. 원문 댓글 필터 및 테이블 렌더링
+    // =========================================================================
+    function renderFilterButtons() {
+      const catContainer = document.getElementById("categoryFilterButtons");
+      const categories = [
+        { name: "전체", count: 70 },
+        { name: "EBS 활용·자기주도", count: 19 },
+        { name: "선행·방학 전략", count: 14 },
+        { name: "과목별 공부법", count: 10 },
+        { name: "고교진학·입시·진로", count: 9 },
+        { name: "시간관리·동기부여", count: 6 },
+        { name: "기타 (운영·응원)", count: 12 }
+      ];
+
+      catContainer.innerHTML = categories.map(c => {
+        const active = state.selectedCategory === c.name;
+        const btnClass = active
+          ? "bg-blue-700 text-white border-blue-700 shadow-sm"
+          : "bg-white text-slate-700 border-slate-200 hover:bg-slate-100";
+        return `
+          <button
+            type="button"
+            onclick="filterByCategory('${c.name}', false)"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 ${btnClass}"
+          >
+            <span>${c.name}</span>
+            <span class="px-1.5 py-0.2 rounded-full text-[10px] ${active ? 'bg-blue-500 text-white' : 'bg-slate-100 text-slate-600'}">${c.count}</span>
+          </button>
+        `;
+      }).join("");
+
+      const gradeContainer = document.getElementById("gradeFilterButtons");
+      const grades = ["전체", "예비초(초5~6)", "예비중", "중등 재학생", "예비고", "전체/미지정"];
+
+      gradeContainer.innerHTML = grades.map(g => {
+        const active = state.selectedGrade === g;
+        const btnClass = active
+          ? "bg-teal-600 text-white border-teal-600 shadow-sm"
+          : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100";
+        return `
+          <button
+            type="button"
+            onclick="filterByGrade('${g}', false)"
+            class="px-2.5 py-1 rounded-lg text-xs font-medium border transition ${btnClass}"
+          >
+            ${g}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function getCategoryBadgeStyle(categoryName) {
+      const found = CATEGORY_META.find(c => c.name === categoryName);
+      if (!found) return "bg-slate-100 text-slate-700 border-slate-200";
+      return `${found.badgeBg} ${found.badgeText} ${found.badgeBorder}`;
+    }
+
+    function getGradeBadgeStyle(gradeName) {
+      switch (gradeName) {
+        case "예비중": return "bg-blue-50 text-blue-700 border-blue-200";
+        case "중등 재학생": return "bg-teal-50 text-teal-700 border-teal-200";
+        case "예비초(초5~6)": return "bg-sky-50 text-sky-700 border-sky-200";
+        case "예비고": return "bg-indigo-50 text-indigo-700 border-indigo-200";
+        default: return "bg-slate-100 text-slate-600 border-slate-200";
+      }
+    }
+
+    function escapeRegExp(string) {
+      return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function highlightText(text, query) {
+      if (!query) return text;
+      const regex = new RegExp(`(${escapeRegExp(query)})`, "gi");
+      return text.replace(regex, `<mark class="highlight-mark">$1</mark>`);
+    }
+
+    function renderCommentsTable() {
+      const tbody = document.getElementById("commentsTableBody");
+      const emptyState = document.getElementById("emptyState");
+      const countBadge = document.getElementById("filteredCountBadge");
+
+      const filtered = COMMENTS_DATA.filter(item => {
+        const matchCat = state.selectedCategory === "전체" || item.category === state.selectedCategory;
+        const matchGrade = state.selectedGrade === "전체" || item.grade === state.selectedGrade;
+        const matchQuery = !state.searchQuery || item.text.toLowerCase().includes(state.searchQuery.toLowerCase());
+        return matchCat && matchGrade && matchQuery;
+      });
+
+      countBadge.textContent = filtered.length === 70
+        ? "전체 70건 표시 중"
+        : `필터링 결과 ${filtered.length}건 / 전체 70건`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      tbody.innerHTML = filtered.map(item => {
+        const catStyle = getCategoryBadgeStyle(item.category);
+        const gradeStyle = getGradeBadgeStyle(item.grade);
+        const formattedText = highlightText(item.text, state.searchQuery);
+
+        return `
+          <tr class="hover:bg-blue-50/30 transition-colors">
+            <td class="py-3.5 px-4 text-center font-bold text-slate-400 text-xs">${item.id}</td>
+            <td class="py-3.5 px-4 align-top">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold border whitespace-nowrap ${catStyle}">
+                ${item.category}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 align-top">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium border whitespace-nowrap ${gradeStyle}">
+                ${item.grade}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 text-slate-800 leading-relaxed break-keep">
+              ${formattedText}
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 8. 인터랙션 헬퍼 함수
+    // =========================================================================
+    function filterByCategory(category, scrollToExplorer = false) {
+      // 동일 카테고리 재클릭 시 토글 해제(전체 보기)
+      if (state.selectedCategory === category && scrollToExplorer) {
+        state.selectedCategory = "전체";
+      } else {
+        state.selectedCategory = category;
+      }
+      renderFilterButtons();
+      renderInsightCards();
+      renderCommentsTable();
+
+      if (scrollToExplorer) {
+        document.getElementById("commentExplorerSection").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function filterByGrade(grade, scrollToExplorer = false) {
+      if (state.selectedGrade === grade && scrollToExplorer) {
+        state.selectedGrade = "전체";
+      } else {
+        state.selectedGrade = grade;
+      }
+      renderFilterButtons();
+      renderCommentsTable();
+
+      if (scrollToExplorer) {
+        document.getElementById("commentExplorerSection").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function quickSearch(keyword) {
+      const searchInput = document.getElementById("searchInput");
+      const clearSearchBtn = document.getElementById("clearSearchBtn");
+      searchInput.value = keyword;
+      state.searchQuery = keyword;
+      clearSearchBtn.classList.remove("hidden");
+      renderCommentsTable();
+      document.getElementById("commentExplorerSection").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function resetAllFilters() {
+      state.selectedCategory = "전체";
+      state.selectedGrade = "전체";
+      state.searchQuery = "";
+
+      const searchInput = document.getElementById("searchInput");
+      const clearSearchBtn = document.getElementById("clearSearchBtn");
+      searchInput.value = "";
+      clearSearchBtn.classList.add("hidden");
+
+      renderFilterButtons();
+      renderInsightCards();
+      renderCommentsTable();
+    }
+  </script>
+</body>
+</html>
